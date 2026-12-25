@@ -1,4 +1,3 @@
-```yaml
 name: Compilar
 on: [push, workflow_dispatch]
 jobs:
