@@ -1,0 +1,26 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  wiiu:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitppc:latest
+    env:
+      VERSAO: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update && apt-get install -y unzip
+      - run: unzip -q wiizerflix-wiiu.zip -d /tmp/b
+      - run: cd /tmp/b/wiizerflix && chmod +x tools/*.sh && ./tools/build-deps.sh && make -j APP_VERSION=$VERSAO
+      - run: mkdir -p /tmp/sd/wiiu/apps/wiizerflix && cp /tmp/b/wiizerflix/wiizerflix.wuhb /tmp/b/wiizerflix/LICENSE.md /tmp/sd/wiiu/apps/wiizerflix/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wiizerflix
+          path: /tmp/sd
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSAO }}
+          name: WiizerFlix ${{ env.VERSAO }}
+          body_path: /tmp/b/wiizerflix/NOVIDADES.txt
+          files: /tmp/sd/wiiu/apps/wiizerflix/wiizerflix.wuhb
